@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Data Mining Exam Solver | Interactive Calculator</title>
+  <!-- KaTeX for math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false});">
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 20px;
+      color: #1e2a3e;
+    }
+    .app-container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: #1e466e;
+      border-bottom: 3px solid #2c7da0;
+      display: inline-block;
+      width: auto;
+      margin: 0 auto 25px;
+      padding-bottom: 6px;
+      font-weight: 600;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .sub {
+      color: #2c3e50;
+      font-size: 1rem;
+    }
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+    }
+    /* selector panel */
+    .selector-panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 20px;
+      flex: 1.2;
+      min-width: 260px;
+      align-self: start;
+      position: sticky;
+      top: 20px;
+    }
+    .calculator-panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 24px;
+      flex: 2.5;
+      min-width: 340px;
+    }
+    .calc-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #1f6392;
+      border-left: 5px solid #2c7da0;
+      padding-left: 15px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .calc-description {
+      background: #f0f6fa;
+      padding: 12px 16px;
+      border-radius: 20px;
+      margin-bottom: 22px;
+      font-size: 0.95rem;
+      color: #0a4b6e;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+      color: #1f4662;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      font-family: monospace;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+    }
+    button {
+      background: #2c7da0;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      margin-top: 12px;
+    }
+    button:hover {
+      background: #1f5e7a;
+      transform: translateY(-1px);
+    }
+    .result-box {
+      background: #eef2ff;
+      border-radius: 24px;
+      padding: 20px;
+      margin-top: 28px;
+      border-left: 6px solid #2c7da0;
+    }
+    .result-area {
+      font-size: 1.1rem;
+      background: #ffffffcc;
+      padding: 16px;
+      border-radius: 20px;
+      word-break: break-word;
+      font-family: 'Courier New', monospace;
+      font-weight: 500;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .badge {
+      background: #1f6392;
+      color: white;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    hr {
+      margin: 20px 0;
+    }
+    .inline-code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-family: monospace;
+    }
+    .example-hint {
+      font-size: 0.8rem;
+      color: #4b6b8a;
+      margin-top: 4px;
+    }
+    @media (max-width: 760px) {
+      .selector-panel, .calculator-panel {
+        min-width: 100%;
+      }
+      .selector-panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>📊 Data Mining Exam Solver</h1>
+    <div class="sub">Interactive calculator for RMSE, Logistic Reg, KNN, K-Means, Entropy, Lasso & more</div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Left: selector & quick data templates -->
+    <div class="selector-panel">
+      <div style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">🧩 Calculation Type</div>
+      <select id="calcType" style="font-size: 1rem; margin-bottom: 20px;">
+        <option value="rmse">📉 RMSE (Linear Model)</option>
+        <option value="logistic">📈 Logistic Regression (Probability & Odds)</option>
+        <option value="lasso_penalty">✖️ Lasso L1 Penalty</option>
+        <option value="knn">📍 K-Nearest Neighbors (Euclidean + Majority)</option>
+        <option value="kmeans">🎯 K-Means: Distance & Centroid Update</option>
+        <option value="hierarchical">🌳 Hierarchical (Single Linkage)</option>
+        <option value="entropy">📐 Entropy & Weighted Entropy</option>
+        <option value="svm_decision">⚖️ SVM Decision Value</option>
+        <option value="neural_softmax">🧠 Neural Net (ReLU + Softmax)</option>
+      </select>
+      <div class="badge">📌 Quick examples & notes</div>
+      <div style="font-size: 0.85rem; background: #f8fafc; border-radius: 20px; padding: 12px;">
+        <ul style="margin: 0; padding-left: 18px;">
+          <li><strong>RMSE:</strong> coefficients + data table</li>
+          <li><strong>Logistic:</strong> logit coefficients → P(Y=1)</li>
+          <li><strong>Lasso:</strong> penalty = λ × Σ|βⱼ|</li>
+          <li><strong>KNN:</strong> 2D points & classes (k=3)</li>
+          <li><strong>K-Means:</strong> centroid distances & new centroid</li>
+          <li><strong>Hierarchical:</strong> distance matrix → single linkage</li>
+          <li><strong>Entropy:</strong> -p·ln(p) - (1-p)·ln(1-p)</li>
+          <li><strong>SVM:</strong> f(x)=w·x + b</li>
+          <li><strong>Neural:</strong> forward pass with softmax</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right: dynamic form & results -->
+    <div class="calculator-panel">
+      <div class="calc-title" id="calcTitle">RMSE Calculator</div>
+      <div id="dynamicFormArea">
+        <!-- dynamic inputs injected here -->
+      </div>
+      <button id="solveBtn">🔍 Compute & Solve</button>
+      <div id="resultArea" class="result-box" style="display: none;">
+        <div style="font-weight: 700; margin-bottom: 12px;">✅ Solution</div>
+        <div id="resultContent" class="result-area"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ------------------------------------------------------------------
+  // Helper: render math inside result after update
+  function renderMath() {
+    if (window.renderMathInElement) {
+      const resultDiv = document.getElementById("resultContent");
+      if (resultDiv) renderMathInElement(resultDiv, {
+        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+        throwOnError: false
+      });
+    }
+  }
+
+  // current type
+  let currentType = "rmse";
+
+  // ----- COMPUTATION ENGINE ------------------------------------------
+  const solvers = {
+    rmse: (formData) => {
+      // data: intercept + coefs string: "3.2,1.4,-0.9,0.6" and table rows
+      let intercept = parseFloat(formData.intercept);
+      let coefs = formData.coefs.split(',').map(v => parseFloat(v.trim()));
+      let rows = [];
+      let rawRows = formData.tableRows.split(';').filter(r => r.trim() !== "");
+      for (let r of rawRows) {
+        let vals = r.split(',').map(v => parseFloat(v.trim()));
+        if (vals.length === coefs.length + 1) rows.push(vals);
+      }
+      if (rows.length === 0) return "❌ Provide at least one data row (format: X1,X2,X3,y).";
+      let sumSq = 0;
+      let details = [];
+      for (let i = 0; i < rows.length; i++) {
+        let row = rows[i];
+        let y_actual = row[row.length-1];
+        let pred = intercept;
+        for (let j = 0; j < coefs.length; j++) pred += coefs[j] * row[j];
+        let err = y_actual - pred;
+        let sq = err * err;
+        sumSq += sq;
+        details.push(`ŷ = ${pred.toFixed(4)}, (y-ŷ)² = ${sq.toFixed(4)}`);
+      }
+      let mse = sumSq / rows.length;
+      let rmse = Math.sqrt(mse);
+      return {
+        text: `**RMSE Calculation**  \n**Predictions & squared errors:**\n${details.join(' ;  ')}\n\n**Sum of squares = ${sumSq.toFixed(4)}**\nN = ${rows.length}\n$$\\text{RMSE} = \\sqrt{\\frac{${sumSq.toFixed(4)}}{${rows.length}}} = ${rmse.toFixed(4)}$$`,
+        boxed: rmse.toFixed(4)
+      };
+    },
+    logistic: (formData) => {
+      let b0 = parseFloat(formData.b0), b1 = parseFloat(formData.b1), b2 = parseFloat(formData.b2);
+      let x1 = parseFloat(formData.x1), x2 = parseFloat(formData.x2);
+      let logit = b0 + b1*x1 + b2*x2;
+      let prob = 1 / (1 + Math.exp(-logit));
+      let odds = Math.exp(logit);
+      let multOdds = Math.exp(b1);
+      return {
+        text: `**Logistic Regression**  \nLogit = ${b0} + ${b1}·${x1} + ${b2}·${x2} = **${logit.toFixed(4)}**  \n\n**a)** $$P(Y=1) = \\frac{1}{1+e^{-(${logit.toFixed(4)})}} = ${prob.toFixed(5)}$$  \n**b)** Odds = $e^{\\text{logit}} = ${odds.toFixed(5)}$  \n**c)** When $X_1$ increases by 1, odds multiply by $e^{β_1} = e^{${b1}} = ${multOdds.toFixed(5)}$`,
+        boxed: `P = ${prob.toFixed(4)}, odds = ${odds.toFixed(4)}, factor = ${multOdds.toFixed(4)}`
+      };
+    },
+    lasso_penalty: (formData) => {
+      let lambda = parseFloat(formData.lambda);
+      let coefs = formData.lassoCoefs.split(',').map(v => parseFloat(v.trim()));
+      let l1 = coefs.reduce((s, c) => s + Math.abs(c), 0);
+      let penalty = lambda * l1;
+      return {
+        text: `**Lasso Penalty**  \nCoefficients: ${coefs.join(', ')}  \n$$L_1 = \\sum |\\beta_j| = ${l1.toFixed(4)}$$  \nPenalty term = $\\lambda \\cdot L_1 = ${lambda} \\times ${l1.toFixed(4)} = ${penalty.toFixed(5)}$`,
+        boxed: penalty.toFixed(5)
+      };
+    },
+    knn: (formData) => {
+      // new point (x,y) and points list: "name,x1,x2,class" separated by ';'
+      let newX = parseFloat(formData.newX), newY = parseFloat(formData.newY);
+      let pointsRaw = formData.pointsList.split(';').filter(p => p.trim());
+      let points = [];
+      for (let p of pointsRaw) {
+        let parts = p.split(',');
+        if (parts.length >= 4) {
+          let name = parts[0].trim();
+          let x = parseFloat(parts[1]), y = parseFloat(parts[2]);
+          let cls = parts[3].trim();
+          points.push({name, x, y, cls});
+        }
+      }
+      if (points.length === 0) return "Enter points: name,x1,x2,class separated by semicolon.";
+      let distances = points.map(p => {
+        let d = Math.hypot(p.x - newX, p.y - newY);
+        return {...p, dist: d};
+      });
+      distances.sort((a,b) => a.dist - b.dist);
+      let k = parseInt(formData.knnK) || 3;
+      let neighbors = distances.slice(0,k);
+      let vote = {};
+      neighbors.forEach(n => { vote[n.cls] = (vote[n.cls] || 0) + 1; });
+      let predClass = Object.keys(vote).reduce((a,b) => vote[a] > vote[b] ? a : b);
+      let distTable = distances.map(d => `${d.name}: ${d.dist.toFixed(4)}`).join(' | ');
+      return {
+        text: `**KNN (k=${k})**  \nNew point P = (${newX}, ${newY})  \nDistances:\n${distTable}\n\n**${k} Nearest:** ${neighbors.map(n=>`${n.name}(${n.cls})`).join(', ')}  \nMajority vote: counts ${JSON.stringify(vote)} → **Predicted class = ${predClass}**`,
+        boxed: predClass
+      };
+    },
+    kmeans: (formData) => {
+      // centroid1 (x1,y1), centroid2 (x2,y2), new point (px,py)
+      let c1x = parseFloat(formData.c1x), c1y = parseFloat(formData.c1y);
+      let c2x = parseFloat(formData.c2x), c2y = parseFloat(formData.c2y);
+      let px = parseFloat(formData.px), py = parseFloat(formData.py);
+      let n1 = parseInt(formData.n1) || 25, n2 = parseInt(formData.n2) || 20;
+      let d1 = Math.hypot(px - c1x, py - c1y);
+      let d2 = Math.hypot(px - c2x, py - c2y);
+      let assign = (d1 <= d2) ? "Cluster 1" : "Cluster 2";
+      let newCentroids = "";
+      if (assign === "Cluster 1") {
+        let newX = (c1x * n1 + px) / (n1 + 1);
+        let newY = (c1y * n1 + py) / (n1 + 1);
+        newCentroids = `New centroid cluster 1: (${newX.toFixed(4)}, ${newY.toFixed(4)}) ; cluster 2 unchanged: (${c2x},${c2y})`;
+      } else {
+        let newX = (c2x * n2 + px) / (n2 + 1);
+        let newY = (c2y * n2 + py) / (n2 + 1);
+        newCentroids = `New centroid cluster 2: (${newX.toFixed(4)}, ${newY.toFixed(4)}) ; cluster 1 unchanged: (${c1x},${c1y})`;
+      }
+      return {
+        text: `**K-Means**  \nDistance to C1 = ${d1.toFixed(4)}, to C2 = ${d2.toFixed(4)}  \n→ Assigned to **${assign}**  \nAfter assignment: ${newCentroids}`,
+        boxed: `${assign} | new centroid approx`
+      };
+    },
+    hierarchical: (formData) => {
+      // distance matrix as: "A,B,2; A,C,5; B,C,3"  points: A,B,C
+      let raw = formData.distMatrix.split(';').map(s=>s.trim()).filter(s=>s);
+      let dists = [];
+      raw.forEach(item => {
+        let [p1,p2,val] = item.split(',');
+        if(p1 && p2 && val) dists.push({a:p1.trim(), b:p2.trim(), d:parseFloat(val)});
+      });
+      let minPair = dists.reduce((min,curr) => (curr.d < min.d ? curr : min), {d: Infinity});
+      let mergedCluster = `${minPair.a}-${minPair.b}`;
+      let remaining = [];
+      let allPoints = new Set();
+      dists.forEach(d=>{ allPoints.add(d.a); allPoints.add(d.b); });
+      let pointsArr = Array.from(allPoints);
+      let otherPoint = pointsArr.find(p => p !== minPair.a && p !== minPair.b);
+      let minDistToNewCluster = Infinity;
+      for (let d of dists) {
+        if ((d.a === minPair.a || d.a === minPair.b) && d.b === otherPoint) minDistToNewCluster = Math.min(minDistToNewCluster, d.d);
+        if ((d.b === minPair.a || d.b === minPair.b) && d.a === otherPoint) minDistToNewCluster = Math.min(minDistToNewCluster, d.d);
+      }
+      return {
+        text: `**Single Linkage**\nDistance matrix input: ${raw.join(', ')}\nClosest pair: ${minPair.a} & ${minPair.b} (distance = ${minPair.d}) → **merged first: ${minPair.a} and ${minPair.b}**\nDistance from {${mergedCluster}} to ${otherPoint} = min(${minDistToNewCluster}) = ${minDistToNewCluster}`,
+        boxed: `${minPair.a}-${minPair.b} | linkage dist = ${minDistToNewCluster}`
+      };
+    },
+    entropy: (formData) => {
+      // parent: N0, N1; left and right children counts (left0,left1,right0,right1)
+      let parent0 = parseFloat(formData.parent0), parent1 = parseFloat(formData.parent1);
+      let totalPar = parent0 + parent1;
+      let p0 = parent0/totalPar, p1 = parent1/totalPar;
+      let H_parent = - (p0 * Math.log(p0) + p1 * Math.log(p1));
+      if (isNaN(H_parent)) H_parent = 0;
+      let left0 = parseFloat(formData.left0), left1 = parseFloat(formData.left1);
+      let right0 = parseFloat(formData.right0), right1 = parseFloat(formData.right1);
+      let leftTot = left0+left1, rightTot = right0+right1;
+      let H_left = 0, H_right = 0;
+      if (leftTot>0) {
+        let lp0 = left0/leftTot, lp1 = left1/leftTot;
+        H_left = - (lp0*Math.log(lp0) + lp1*Math.log(lp1));
+        if (isNaN(H_left)) H_left=0;
+      }
+      if (rightTot>0) {
+        let rp0 = right0/rightTot, rp1 = right1/rightTot;
+        H_right = - (rp0*Math.log(rp0) + rp1*Math.log(rp1));
+        if (isNaN(H_right)) H_right=0;
+      }
+      let weightedEntropy = (leftTot/totalPar)*H_left + (rightTot/totalPar)*H_right;
+      return {
+        text: `**Entropy (natural log)**  \nParent: ${parent0} / ${parent1} → H_parent = ${H_parent.toFixed(5)}  \nLeft child (${left0},${left1}) → H_left = ${H_left.toFixed(5)}\nRight child (${right0},${right1}) → H_right = ${H_right.toFixed(5)}\nWeighted entropy = ${weightedEntropy.toFixed(5)}`,
+        boxed: `Parent H = ${H_parent.toFixed(4)}, Weighted = ${weightedEntropy.toFixed(4)}`
+      };
+    },
+    svm_decision: (formData) => {
+      let w1 = parseFloat(formData.w1), w2 = parseFloat(formData.w2);
+      let b = parseFloat(formData.biasSvm);
+      let x = parseFloat(formData.svmX), y = parseFloat(formData.svmY);
+      let f = w1*x + w2*y + b;
+      let label = f >= 0 ? "+1" : "-1";
+      return {
+        text: `**SVM Decision**  \n$$f((${x},${y})) = ${w1}·${x} + ${w2}·${y} + (${b}) = ${f.toFixed(4)}$$  \nPredicted label: **${label}** (sign of f)`,
+        boxed: `f = ${f.toFixed(4)} → ${label}`
+      };
+    },
+    neural_softmax: (formData) => {
+      let x1 = parseFloat(formData.nx1), x2 = parseFloat(formData.nx2);
+      let w1 = parseFloat(formData.nw1), w2 = parseFloat(formData.nw2), bh = parseFloat(formData.nbh);
+      let wo1 = parseFloat(formData.nwo1), wo0 = parseFloat(formData.nwo0), bo = parseFloat(formData.nbo);
+      let z_h = w1*x1 + w2*x2 + bh;
+      let relu = Math.max(0, z_h);
+      let a1 = wo1 * relu + bo;
+      let a0 = wo0 * relu + bo;
+      let exp1 = Math.exp(a1), exp0 = Math.exp(a0);
+      let sumExp = exp1 + exp0;
+      let p1 = exp1 / sumExp, p0 = exp0 / sumExp;
+      return {
+        text: `**Neural Net (ReLU + Softmax)**  \nInputs: x1=${x1}, x2=${x2}\nHidden pre-activation: z_h = ${w1}·${x1} + ${w2}·${x2} + ${bh} = ${z_h.toFixed(4)}\nReLU(z_h) = ${relu.toFixed(4)}\nOutput logits: a1 = ${wo1}·${relu.toFixed(4)} + ${bo} = ${a1.toFixed(4)} , a0 = ${wo0}·${relu.toFixed(4)} + ${bo} = ${a0.toFixed(4)}\nSoftmax: P(Y=1) = e^(${a1.toFixed(4)})/(e^${a1.toFixed(4)}+e^${a0.toFixed(4)}) = ${p1.toFixed(5)} , P(Y=0)= ${p0.toFixed(5)}`,
+        boxed: `P(Y=1)=${p1.toFixed(4)}, P(Y=0)=${p0.toFixed(4)}`
+      };
+    }
+  };
+
+  // ----------------------------------------------------------------
+  // Form generators for each type
+  const formTemplates = {
+    rmse: () => `
+      <div class="form-group"><label>Intercept (β₀):</label><input type="number" step="any" id="intercept" value="3.2"></div>
+      <div class="form-group"><label>Coefficients (β₁,β₂,β₃ separated by commas):</label><input type="text" id="coefs" value="1.4,-0.9,0.6" placeholder="1.4,-0.9,0.6"></div>
+      <div class="form-group"><label>Data rows (X1,X2,X3,y ; semicolon separated):</label><textarea rows="3" id="tableRows">2,6,0,1; 3,5,2,4; 0,3,0,0.3</textarea><div class="example-hint">Format: x1,x2,x3,actual_y ; separate rows with semicolon</div></div>
+    `,
+    logistic: () => `
+      <div class="form-group"><label>Intercept β₀:</label><input type="number" step="any" id="b0" value="-1.8"></div>
+      <div class="form-group"><label>β₁ (X₁ coeff):</label><input type="number" step="any" id="b1" value="0.7"></div>
+      <div class="form-group"><label>β₂ (X₂ coeff):</label><input type="number" step="any" id="b2" value="-1.2"></div>
+      <div class="form-group"><label>X₁ value:</label><input type="number" step="any" id="x1" value="3"></div>
+      <div class="form-group"><label>X₂ value:</label><input type="number" step="any" id="x2" value="1"></div>
+    `,
+    lasso_penalty: () => `
+      <div class="form-group"><label>λ (lambda):</label><input type="number" step="any" id="lambda" value="0.1"></div>
+      <div class="form-group"><label>Lasso coefficients (separated by commas):</label><input type="text" id="lassoCoefs" value="0.42,0.00,-0.68" placeholder="0.42,0,-0.68"></div>
+    `,
+    knn: () => `
+      <div class="form-group"><label>New point X₁, X₂:</label><div style="display:flex;gap:8px"><input type="number" step="any" id="newX" value="3" placeholder="x"><input type="number" step="any" id="newY" value="3" placeholder="y"></div></div>
+      <div class="form-group"><label>k (neighbors):</label><input type="number" id="knnK" value="3"></div>
+      <div class="form-group"><label>Points (name,x1,x2,class ; separated):</label><textarea rows="4" id="pointsList">A,1,1,Red; B,2,1,Blue; C,5,5,Red; D,6,5,Blue; E,3,3,Red</textarea><div class="example-hint">Format: name,x1,x2,class ; semicolon between points</div></div>
+    `,
+    kmeans: () => `
+      <div class="form-group"><label>Cluster1 centroid (x,y):</label><input type="number" step="any" id="c1x" value="2" placeholder="x1"> <input type="number" step="any" id="c1y" value="3" placeholder="y1"></div>
+      <div class="form-group"><label>Cluster2 centroid (x,y):</label><input type="number" step="any" id="c2x" value="8" placeholder="x2"> <input type="number" step="any" id="c2y" value="7" placeholder="y2"></div>
+      <div class="form-group"><label>New point P (x,y):</label><input type="number" step="any" id="px" value="5"> <input type="number" step="any" id="py" value="4"></div>
+      <div class="form-group"><label>Size of cluster 1 / cluster 2 (before adding):</label><input type="number" id="n1" value="25" style="width:48%"> <input type="number" id="n2" value="20" style="width:48%"></div>
+    `,
+    hierarchical: () => `
+      <div class="form-group"><label>Distance matrix (pairs: A,B,2; A,C,5; B,C,3):</label><textarea rows="3" id="distMatrix">A,B,2; A,C,5; B,C,3</textarea><div class="example-hint">Format: point1,point2,distance ; semicolon between pairs</div></div>
+    `,
+    entropy: () => `
+      <div class="form-group"><label>Parent node (Count Class0, Class1):</label><input type="number" id="parent0" value="60" placeholder="Class0"> <input type="number" id="parent1" value="40" placeholder="Class1"></div>
+      <div class="form-group"><label>Left child (Class0, Class1):</label><input type="number" id="left0" value="50"> <input type="number" id="left1" value="10"></div>
+      <div class="form-group"><label>Right child (Class0, Class1):</label><input type="number" id="right0" value="10"> <input type="number" id="right1" value="30"></div>
+    `,
+    svm_decision: () => `
+      <div class="form-group"><label>Weights w1, w2:</label><input type="number" step="any" id="w1" value="1" placeholder="w1"> <input type="number" step="any" id="w2" value="-1" placeholder="w2"></div>
+      <div class="form-group"><label>Bias b:</label><input type="number" step="any" id="biasSvm" value="-3"></div>
+      <div class="form-group"><label>Point (x, y):</label><input type="number" step="any" id="svmX" value="3"> <input type="number" step="any" id="svmY" value="3"></div>
+    `,
+    neural_softmax: () => `
+      <div class="form-group"><label>Inputs x1 , x2:</label><input type="number" step="any" id="nx1" value="2"> <input type="number" step="any" id="nx2" value="-1"></div>
+      <div class="form-group"><label>Hidden weights (w1,w2) & bias:</label><input type="number" step="any" id="nw1" value="0.5"> <input type="number" step="any" id="nw2" value="-1.2"> bias: <input type="number" step="any" id="nbh" value="0.3"></div>
+      <div class="form-group"><label>Output weights (to Y=1, to Y=0) & bias:</label><input type="number" step="any" id="nwo1" value="1.5"> <input type="number" step="any" id="nwo0" value="0.8"> bias bo: <input type="number" step="any" id="nbo" value="0.0"></div>
+    `
+  };
+
+  function renderForm() {
+    const area = document.getElementById("dynamicFormArea");
+    const titleMap = {
+      rmse: "📉 RMSE (Linear Model Predictions)",
+      logistic: "📈 Logistic Regression: Probability, Odds, Factor",
+      lasso_penalty: "✖️ Lasso Penalty Term Calculation",
+      knn: "📍 K-Nearest Neighbors (distance & majority)",
+      kmeans: "🎯 K-Means: distance, assignment & centroid update",
+      hierarchical: "🌳 Hierarchical Clustering (Single Linkage)",
+      entropy: "📐 Entropy & Weighted Child Entropy",
+      svm_decision: "⚖️ SVM: f(x) = w·x + b",
+      neural_softmax: "🧠 Neural Network: forward pass (ReLU + Softmax)"
+    };
+    document.getElementById("calcTitle").innerHTML = titleMap[currentType] || "Calculator";
+    const template = formTemplates[currentType];
+    if (template) area.innerHTML = template();
+    else area.innerHTML = "<p>Select a valid method</p>";
+  }
+
+  function solveCurrent() {
+    const formData = {};
+    const inputs = document.querySelectorAll("#dynamicFormArea input, #dynamicFormArea textarea, #dynamicFormArea select");
+    inputs.forEach(inp => {
+      if (inp.id) formData[inp.id] = inp.value;
+    });
+    const solver = solvers[currentType];
+    if (!solver) {
+      document.getElementById("resultContent").innerHTML = "Solver not available";
+      document.getElementById("resultArea").style.display = "block";
+      return;
+    }
+    let result;
+    try {
+      result = solver(formData);
+    } catch(e) {
+      result = { text: `Error: ${e.message}`, boxed: "error" };
+    }
+    const resultDiv = document.getElementById("resultContent");
+    if (result && typeof result === 'object') {
+      let finalText = result.text;
+      if (result.boxed) finalText += `\n\n**📦 Boxed answer:** \`${result.boxed}\``;
+      resultDiv.innerHTML = finalText.replace(/\n/g, '<br>');
+    } else {
+      resultDiv.innerHTML = result || "Invalid input. Check your data format.";
+    }
+    document.getElementById("resultArea").style.display = "block";
+    renderMath();
+  }
+
+  // Event listeners
+  const typeSelect = document.getElementById("calcType");
+  typeSelect.addEventListener("change", (e) => {
+    currentType = e.target.value;
+    renderForm();
+    document.getElementById("resultArea").style.display = "none";
+  });
+  document.getElementById("solveBtn").addEventListener("click", solveCurrent);
+  
+  // initial
+  currentType = "rmse";
+  renderForm();
+  renderMath();
+</script>
+</body>
+</html>
