@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Advanced Data Mining Solver | Dynamic Variables</title>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false});">
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 20px;
+      color: #1e2a3e;
+    }
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      color: #1e466e;
+      border-bottom: 3px solid #2c7da0;
+      display: inline-block;
+      width: auto;
+      margin: 0 auto 20px;
+      padding-bottom: 6px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+    }
+    .selector-panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 20px;
+      flex: 1.2;
+      min-width: 260px;
+      align-self: start;
+      position: sticky;
+      top: 20px;
+    }
+    .calculator-panel {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 24px;
+      flex: 2.8;
+      min-width: 400px;
+    }
+    .calc-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #1f6392;
+      border-left: 5px solid #2c7da0;
+      padding-left: 15px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .badge {
+      background: #1f6392;
+      color: white;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+      color: #1f4662;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+    }
+    button {
+      background: #2c7da0;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      margin-top: 12px;
+    }
+    button:hover {
+      background: #1f5e7a;
+      transform: translateY(-1px);
+    }
+    .result-box {
+      background: #eef2ff;
+      border-radius: 24px;
+      padding: 20px;
+      margin-top: 28px;
+      border-left: 6px solid #2c7da0;
+    }
+    .result-area {
+      font-size: 1rem;
+      background: #ffffffcc;
+      padding: 16px;
+      border-radius: 20px;
+      word-break: break-word;
+      font-family: 'Courier New', monospace;
+    }
+    .dynamic-coefs {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 20px;
+      margin: 10px 0;
+    }
+    .coef-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .coef-row input {
+      flex: 1;
+    }
+    .btn-icon {
+      background: #e2e8f0;
+      color: #1f4662;
+      width: auto;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      margin-top: 0;
+    }
+    .data-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .dynamic-table {
+      overflow-x: auto;
+    }
+    hr {
+      margin: 18px 0;
+    }
+    .inline-code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 12px;
+      font-family: monospace;
+    }
+    .example-hint {
+      font-size: 0.75rem;
+      color: #4b6b8a;
+      margin-top: 4px;
+    }
+    @media (max-width: 760px) {
+      .selector-panel, .calculator-panel { min-width: 100%; }
+      .selector-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>📊 Adaptive Data Mining Solver</h1>
+    <div class="sub">Dynamic variables · Add/remove features · Custom equations</div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Left panel: method selector -->
+    <div class="selector-panel">
+      <div style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">🧠 Calculation Type</div>
+      <select id="calcType" style="font-size: 1rem; margin-bottom: 20px;">
+        <option value="rmse_dynamic">📉 RMSE (dynamic coefficients & data)</option>
+        <option value="logistic">📈 Logistic Regression</option>
+        <option value="lasso_penalty">✖️ Lasso L1 Penalty</option>
+        <option value="knn">📍 K-Nearest Neighbors</option>
+        <option value="kmeans">🎯 K-Means Clustering</option>
+        <option value="hierarchical">🌳 Hierarchical (single linkage)</option>
+        <option value="entropy">📐 Entropy & Weighted Entropy</option>
+        <option value="svm_decision">⚖️ SVM Decision Value</option>
+        <option value="neural_softmax">🧠 Neural Net (ReLU+Softmax)</option>
+      </select>
+      <div class="badge">✨ Dynamic RMSE: add/remove predictors</div>
+      <div style="font-size: 0.85rem; background: #f0f6fa; border-radius: 20px; padding: 12px;">
+        <strong>📌 Features:</strong><br>
+        • For RMSE: ➕ Add variable / ➖ Remove last<br>
+        • Change number of coefficients dynamically<br>
+        • Data table auto‑adapts columns<br>
+        • Shows ŷ, squared errors, RMSE + boxed answer
+      </div>
+    </div>
+
+    <!-- Right panel: dynamic content -->
+    <div class="calculator-panel">
+      <div class="calc-title" id="calcTitle">RMSE (Dynamic Variables)</div>
+      <div id="dynamicFormArea">
+        <!-- will be injected -->
+      </div>
+      <button id="solveBtn">🔍 Compute & Solve</button>
+      <div id="resultArea" class="result-box" style="display: none;">
+        <div style="font-weight: 700; margin-bottom: 12px;">✅ Solution & Steps</div>
+        <div id="resultContent" class="result-area"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Helper: render math after result update ----------
+  function renderMathNow() {
+    if (window.renderMathInElement) {
+      const resDiv = document.getElementById("resultContent");
+      if (resDiv) renderMathInElement(resDiv, {
+        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+        throwOnError: false
+      });
+    }
+  }
+
+  let currentType = "rmse_dynamic";
+  // For dynamic RMSE we'll store current coefficients count
+  let currentCoefCount = 3;   // default X1, X2, X3
+
+  // ---------- UTILITIES for dynamic RMSE ----------
+  function getCoefInputs() {
+    const container = document.getElementById("coefsContainer");
+    if (!container) return [];
+    const inputs = container.querySelectorAll(".coef-value");
+    return Array.from(inputs).map(inp => parseFloat(inp.value) || 0);
+  }
+
+  function getDataRowsDynamic() {
+    const rowsDiv = document.getElementById("dataRowsContainer");
+    if (!rowsDiv) return [];
+    const rows = [];
+    const rowDivs = rowsDiv.querySelectorAll(".data-row-item");
+    rowDivs.forEach(rowDiv => {
+      const inputs = rowDiv.querySelectorAll("input");
+      let rowVals = Array.from(inputs).map(inp => parseFloat(inp.value) || 0);
+      if (rowVals.length === currentCoefCount + 1) rows.push(rowVals);
+    });
+    return rows;
+  }
+
+  function rebuildDataTable() {
+    const container = document.getElementById("dataRowsContainer");
+    if (!container) return;
+    const existingRows = getDataRowsDynamic();
+    const m = currentCoefCount;
+    // Keep existing rows, but adjust each row to have m+1 columns (m features + y)
+    const adjustedRows = existingRows.map(row => {
+      let newRow = [...row];
+      if (newRow.length > m+1) newRow = newRow.slice(0, m+1);
+      while (newRow.length < m+1) newRow.push(0);
+      return newRow;
+    });
+    if (adjustedRows.length === 0) {
+      // default 3 example rows
+      if (m === 3) adjustedRows.push([2,6,0,1], [3,5,2,4], [0,3,0,0.3]);
+      else if (m === 2) adjustedRows.push([2,6,1], [3,5,4], [0,3,0.3]);
+      else adjustedRows.push([2,1], [3,4], [0,0.3]);
+    }
+    renderDataRows(adjustedRows);
+  }
+
+  function renderDataRows(rowsArray) {
+    const container = document.getElementById("dataRowsContainer");
+    if (!container) return;
+    const m = currentCoefCount;
+    container.innerHTML = "";
+    rowsArray.forEach((row, idx) => {
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "data-row-item";
+      rowDiv.style.display = "flex";
+      rowDiv.style.gap = "8px";
+      rowDiv.style.marginBottom = "8px";
+      rowDiv.style.flexWrap = "wrap";
+      for (let i = 0; i < m; i++) {
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.step = "any";
+        inp.value = row[i] || 0;
+        inp.placeholder = `X${i+1}`;
+        inp.style.width = "70px";
+        rowDiv.appendChild(inp);
+      }
+      const yInp = document.createElement("input");
+      yInp.type = "number";
+      yInp.step = "any";
+      yInp.value = row[m] || 0;
+      yInp.placeholder = "y";
+      yInp.style.width = "70px";
+      rowDiv.appendChild(yInp);
+      
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "✖";
+      delBtn.className = "btn-icon";
+      delBtn.style.width = "auto";
+      delBtn.style.padding = "4px 10px";
+      delBtn.onclick = () => {
+        rowDiv.remove();
+      };
+      rowDiv.appendChild(delBtn);
+      container.appendChild(rowDiv);
+    });
+    // add "add row" button
+    const addBtnDiv = document.createElement("div");
+    addBtnDiv.style.marginTop = "12px";
+    const addRowBtn = document.createElement("button");
+    addRowBtn.textContent = "+ Add data row";
+    addRowBtn.className = "btn-icon";
+    addRowBtn.style.width = "auto";
+    addRowBtn.onclick = () => {
+      const newRow = new Array(m+1).fill(0);
+      const newRows = [...getDataRowsDynamic(), newRow];
+      renderDataRows(newRows);
+    };
+    addBtnDiv.appendChild(addRowBtn);
+    container.appendChild(addBtnDiv);
+  }
+
+  function renderCoefs() {
+    const container = document.getElementById("coefsContainer");
+    if (!container) return;
+    const currentCoefs = getCoefInputs();
+    while (currentCoefs.length < currentCoefCount) currentCoefs.push(0);
+    const trimmed = currentCoefs.slice(0, currentCoefCount);
+    container.innerHTML = "";
+    for (let i = 0; i < currentCoefCount; i++) {
+      const div = document.createElement("div");
+      div.className = "coef-row";
+      div.innerHTML = `
+        <label style="min-width: 50px;">β<sub>${i+1}</sub> (X<sub>${i+1}</sub>):</label>
+        <input type="number" step="any" class="coef-value" value="${trimmed[i]}" style="flex:1">
+      `;
+      container.appendChild(div);
+    }
+  }
+
+  function rebuildFullRMSEUI() {
+    renderCoefs();
+    rebuildDataTable();
+  }
+
+  // ---------- RMSE Dynamic solver (handles any number of predictors) ----------
+  function solveDynamicRMSE(formDataFromDOM) {
+    let intercept = parseFloat(document.getElementById("interceptVal")?.value || 0);
+    if (isNaN(intercept)) intercept = 0;
+    const coefs = getCoefInputs();
+    const rows = getDataRowsDynamic();
+    if (rows.length === 0) return "❌ No data rows provided. Add rows with features and y.";
+    const nFeatures = coefs.length;
+    let sumSq = 0;
+    let details = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (row.length < nFeatures + 1) return `Row ${i+1} missing values. Need ${nFeatures} X values and y.`;
+      let pred = intercept;
+      for (let j = 0; j < nFeatures; j++) pred += coefs[j] * row[j];
+      const actual = row[nFeatures];
+      const err = actual - pred;
+      const sq = err * err;
+      sumSq += sq;
+      details.push(`ŷ = ${pred.toFixed(4)}, (y-ŷ)² = ${sq.toFixed(4)}`);
+    }
+    const mse = sumSq / rows.length;
+    const rmse = Math.sqrt(mse);
+    // produce table-like output
+    let tableHtml = `<table style="border-collapse:collapse; width:100%; margin:10px 0;"><thead><tr>`;
+    for(let i=1;i<=nFeatures;i++) tableHtml += `<th>X${i}</th>`;
+    tableHtml += `<th>y</th><th>ŷ</th><th>(y-ŷ)²</th></tr></thead><tbody>`;
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      let pred = intercept;
+      for (let j = 0; j < nFeatures; j++) pred += coefs[j] * row[j];
+      const actual = row[nFeatures];
+      const sq = (actual - pred) ** 2;
+      tableHtml += `<tr>`;
+      for(let j=0;j<nFeatures;j++) tableHtml += `<td>${row[j]}</td>`;
+      tableHtml += `<td>${actual}</td><td>${pred.toFixed(4)}</td><td>${sq.toFixed(4)}</td></tr>`;
+    }
+    tableHtml += `</tbody></table>`;
+    return {
+      text: `**Dynamic Linear Model**  \n**Intercept:** ${intercept}  \n**Coefficients:** ${coefs.map((c,i)=>`β${i+1}=${c}`).join(', ')}  \n${tableHtml}\n**Sum of squared errors = ${sumSq.toFixed(4)}**  \nN = ${rows.length}  \n$$\\text{RMSE} = \\sqrt{\\frac{${sumSq.toFixed(4)}}{${rows.length}}} = ${rmse.toFixed(5)}$$`,
+      boxed: rmse.toFixed(5)
+    };
+  }
+
+  // ----- other solvers (simplified but functional) -----
+  const staticSolvers = {
+    logistic: (fd) => {
+      let b0=parseFloat(fd.b0), b1=parseFloat(fd.b1), b2=parseFloat(fd.b2), x1=parseFloat(fd.x1), x2=parseFloat(fd.x2);
+      let logit = b0+b1*x1+b2*x2; let prob=1/(1+Math.exp(-logit)); let odds=Math.exp(logit); let mult=Math.exp(b1);
+      return {text:`Logit=${logit.toFixed(4)}<br>P=${prob.toFixed(5)}<br>Odds=${odds.toFixed(5)}<br>Odds multiply by ${mult.toFixed(5)}`, boxed:`P=${prob.toFixed(4)}`};
+    },
+    lasso_penalty: (fd) => {
+      let lam=parseFloat(fd.lambda); let coefs=fd.lassoCoefs.split(',').map(v=>parseFloat(v.trim())); let l1=coefs.reduce((s,c)=>s+Math.abs(c),0); let penalty=lam*l1;
+      return {text:`L1 = ${l1.toFixed(4)}<br>Penalty = λ·Σ|β| = ${penalty.toFixed(5)}`, boxed:penalty.toFixed(5)};
+    },
+    knn: (fd) => {
+      let newX=parseFloat(fd.newX), newY=parseFloat(fd.newY), k=parseInt(fd.knnK)||3;
+      let pts = fd.pointsList.split(';').filter(p=>p.trim()).map(p=>{let parts=p.split(','); return {name:parts[0].trim(), x:parseFloat(parts[1]), y:parseFloat(parts[2]), cls:parts[3].trim()};});
+      if(!pts.length) return "invalid points";
+      pts.forEach(p=>p.dist=Math.hypot(p.x-newX, p.y-newY));
+      pts.sort((a,b)=>a.dist-b.dist);
+      let neighbors=pts.slice(0,k);
+      let votes={}; neighbors.forEach(n=>votes[n.cls]=(votes[n.cls]||0)+1);
+      let pred=Object.keys(votes).reduce((a,b)=>votes[a]>votes[b]?a:b);
+      return {text:`Distances: ${pts.map(p=>`${p.name}:${p.dist.toFixed(3)}`).join('; ')}<br>Neighbors: ${neighbors.map(n=>n.name).join(', ')}<br>Majority → ${pred}`, boxed:pred};
+    },
+    kmeans: (fd) => {
+      let c1x=parseFloat(fd.c1x),c1y=parseFloat(fd.c1y),c2x=parseFloat(fd.c2x),c2y=parseFloat(fd.c2y),px=parseFloat(fd.px),py=parseFloat(fd.py);
+      let n1=parseInt(fd.n1)||25,n2=parseInt(fd.n2)||20;
+      let d1=Math.hypot(px-c1x,py-c1y), d2=Math.hypot(px-c2x,py-c2y);
+      let assign = d1<=d2 ? "Cluster1" : "Cluster2";
+      let newC = "";
+      if(assign==="Cluster1") newC = `New C1 = (${(c1x*n1+px)/(n1+1).toFixed(4)}, ${(c1y*n1+py)/(n1+1).toFixed(4)})`;
+      else newC = `New C2 = (${(c2x*n2+px)/(n2+1).toFixed(4)}, ${(c2y*n2+py)/(n2+1).toFixed(4)})`;
+      return {text:`d1=${d1.toFixed(4)}, d2=${d2.toFixed(4)} → ${assign}<br>${newC}`, boxed:assign};
+    },
+    hierarchical: (fd) => {
+      let raw = fd.distMatrix.split(';').map(s=>s.trim()).filter(s=>s);
+      let dists=raw.map(r=>{let [a,b,d]=r.split(','); return {a:a.trim(),b:b.trim(),d:parseFloat(d)};});
+      let minPair=dists.reduce((m,cur)=>cur.d<m.d?cur:m,{d:Infinity});
+      let all=new Set(); dists.forEach(d=>{all.add(d.a); all.add(d.b);});
+      let points=Array.from(all);
+      let other=points.find(p=>p!==minPair.a && p!==minPair.b);
+      let linkDist=Infinity;
+      dists.forEach(d=>{ if((d.a===minPair.a||d.a===minPair.b) && d.b===other) linkDist=Math.min(linkDist,d.d);
+        if((d.b===minPair.a||d.b===minPair.b) && d.a===other) linkDist=Math.min(linkDist,d.d);});
+      return {text:`First merge: ${minPair.a} & ${minPair.b} (dist=${minPair.d})<br>Distance to ${other} = ${linkDist}`, boxed:`${minPair.a}-${minPair.b}`};
+    },
+    entropy: (fd) => {
+      let p0=parseFloat(fd.parent0),p1=parseFloat(fd.parent1), tot=p0+p1;
+      let hpar = -((p0/tot)*Math.log(p0/tot)+(p1/tot)*Math.log(p1/tot));
+      let l0=parseFloat(fd.left0),l1=parseFloat(fd.left1), r0=parseFloat(fd.right0),r1=parseFloat(fd.right1);
+      let leftTot=l0+l1, rightTot=r0+r1;
+      let hleft=0; if(leftTot>0) hleft = -((l0/leftTot)*Math.log(l0/leftTot)+(l1/leftTot)*Math.log(l1/leftTot));
+      let hright=0; if(rightTot>0) hright = -((r0/rightTot)*Math.log(r0/rightTot)+(r1/rightTot)*Math.log(r1/rightTot));
+      let weighted = (leftTot/tot)*hleft + (rightTot/tot)*hright;
+      return {text:`H(parent)=${hpar.toFixed(5)}<br>H(left)=${hleft.toFixed(5)}, H(right)=${hright.toFixed(5)}<br>Weighted = ${weighted.toFixed(5)}`, boxed:weighted.toFixed(4)};
+    },
+    svm_decision: (fd) => {
+      let w1=parseFloat(fd.w1),w2=parseFloat(fd.w2),b=parseFloat(fd.biasSvm),x=parseFloat(fd.svmX),y=parseFloat(fd.svmY);
+      let f = w1*x + w2*y + b;
+      let label = f>=0 ? "+1" : "-1";
+      return {text:`f = ${f.toFixed(4)} → label ${label}`, boxed:`${label}, f=${f.toFixed(3)}`};
+    },
+    neural_softmax: (fd) => {
+      let x1=parseFloat(fd.nx1),x2=parseFloat(fd.nx2);
+      let w1=parseFloat(fd.nw1),w2=parseFloat(fd.nw2),bh=parseFloat(fd.nbh);
+      let wo1=parseFloat(fd.nwo1),wo0=parseFloat(fd.nwo0),bo=parseFloat(fd.nbo);
+      let zh = w1*x1 + w2*x2 + bh;
+      let relu = Math.max(0,zh);
+      let a1=wo1*relu+bo, a0=wo0*relu+bo;
+      let exp1=Math.exp(a1), exp0=Math.exp(a0);
+      let p1=exp1/(exp1+exp0), p0=exp0/(exp1+exp0);
+      return {text:`z_h=${zh.toFixed(4)}, ReLU=${relu.toFixed(4)}<br>a1=${a1.toFixed(4)}, a0=${a0.toFixed(4)}<br>P(Y=1)=${p1.toFixed(5)}, P(Y=0)=${p0.toFixed(5)}`, boxed:`P1=${p1.toFixed(4)}`};
+    }
+  };
+  
+  // ----- Render form based on selected type -----
+  function renderForm() {
+    const area = document.getElementById("dynamicFormArea");
+    const titleMap = {
+      rmse_dynamic: "📉 RMSE with dynamic variables (add/remove predictors)",
+      logistic: "📈 Logistic Regression",
+      lasso_penalty: "✖️ Lasso Penalty",
+      knn: "📍 K-Nearest Neighbors",
+      kmeans: "🎯 K-Means",
+      hierarchical: "🌳 Hierarchical Clustering",
+      entropy: "📐 Entropy",
+      svm_decision: "⚖️ SVM Decision",
+      neural_softmax: "🧠 Neural Net"
+    };
+    document.getElementById("calcTitle").innerHTML = titleMap[currentType] || "Calculator";
+    
+    if (currentType === "rmse_dynamic") {
+      area.innerHTML = `
+        <div class="form-group"><label>Intercept (β₀):</label><input type="number" step="any" id="interceptVal" value="3.2"></div>
+        <div class="form-group"><label>Number of predictors (X variables):</label>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="number" id="numPredictors" min="1" max="8" value="${currentCoefCount}" style="width:100px;">
+            <button type="button" id="updateDimBtn" class="btn-icon" style="margin:0; width:auto;">Update dimensions</button>
+          </div>
+        </div>
+        <div class="dynamic-coefs"><strong>Regression coefficients:</strong><div id="coefsContainer"></div></div>
+        <div><strong>Data table (each row: X1..Xn , y):</strong><div id="dataRowsContainer"></div></div>
+        <div class="example-hint">💡 Use +/- to add rows. Click update dimensions to change number of features (data rows auto-adjusted).</div>
+      `;
+      // initialize dynamic parts
+      renderCoefs();
+      rebuildDataTable();
+      document.getElementById("updateDimBtn")?.addEventListener("click", () => {
+        let newNum = parseInt(document.getElementById("numPredictors")?.value);
+        if (newNum && newNum >= 1 && newNum <= 8) {
+          currentCoefCount = newNum;
+          renderCoefs();
+          rebuildDataTable();
+        } else alert("Enter between 1 and 8");
+      });
+    } 
+    else if (currentType === "logistic") {
+      area.innerHTML = `<div class="form-group"><label>β₀:</label><input id="b0" value="-1.8"></div><div class="form-group"><label>β₁:</label><input id="b1" value="0.7"></div><div class="form-group"><label>β₂:</label><input id="b2" value="-1.2"></div><div class="form-group"><label>X₁:</label><input id="x1" value="3"></div><div class="form-group"><label>X₂:</label><input id="x2" value="1"></div>`;
+    } else if (currentType === "lasso_penalty") {
+      area.innerHTML = `<div class="form-group"><label>λ:</label><input id="lambda" value="0.1"></div><div class="form-group"><label>Lasso coefs (comma):</label><input id="lassoCoefs" value="0.42,0.00,-0.68"></div>`;
+    } else if (currentType === "knn") {
+      area.innerHTML = `<div class="form-group"><label>New point X,Y:</label><input id="newX" value="3"><input id="newY" value="3"></div><div class="form-group"><label>k:</label><input id="knnK" value="3"></div><div class="form-group"><label>Points (name,x,y,class ;):</label><textarea id="pointsList" rows="3">A,1,1,Red; B,2,1,Blue; C,5,5,Red; D,6,5,Blue; E,3,3,Red</textarea></div>`;
+    } else if (currentType === "kmeans") {
+      area.innerHTML = `<div class="form-group"><label>C1 (x,y):</label><input id="c1x" value="2"><input id="c1y" value="3"></div><div class="form-group"><label>C2 (x,y):</label><input id="c2x" value="8"><input id="c2y" value="7"></div><div class="form-group"><label>New P:</label><input id="px" value="5"><input id="py" value="4"></div><div class="form-group"><label>n1, n2:</label><input id="n1" value="25"><input id="n2" value="20"></div>`;
+    } else if (currentType === "hierarchical") {
+      area.innerHTML = `<div class="form-group"><label>Distance matrix (A,B,2; A,C,5; B,C,3):</label><textarea id="distMatrix" rows="2">A,B,2; A,C,5; B,C,3</textarea></div>`;
+    } else if (currentType === "entropy") {
+      area.innerHTML = `<div class="form-group"><label>Parent (Class0,Class1):</label><input id="parent0" value="60"><input id="parent1" value="40"></div><div class="form-group"><label>Left child (0,1):</label><input id="left0" value="50"><input id="left1" value="10"></div><div class="form-group"><label>Right child (0,1):</label><input id="right0" value="10"><input id="right1" value="30"></div>`;
+    } else if (currentType === "svm_decision") {
+      area.innerHTML = `<div class="form-group"><label>w1,w2:</label><input id="w1" value="1"><input id="w2" value="-1"></div><div class="form-group"><label>b:</label><input id="biasSvm" value="-3"></div><div class="form-group"><label>x,y:</label><input id="svmX" value="3"><input id="svmY" value="3"></div>`;
+    } else if (currentType === "neural_softmax") {
+      area.innerHTML = `<div class="form-group"><label>x1,x2:</label><input id="nx1" value="2"><input id="nx2" value="-1"></div><div class="form-group"><label>w1,w2,bh:</label><input id="nw1" value="0.5"><input id="nw2" value="-1.2"><input id="nbh" value="0.3"></div><div class="form-group"><label>wo1,wo0,bo:</label><input id="nwo1" value="1.5"><input id="nwo0" value="0.8"><input id="nbo" value="0.0"></div>`;
+    }
+  }
+  
+  function solveCurrent() {
+    if (currentType === "rmse_dynamic") {
+      const res = solveDynamicRMSE();
+      if (typeof res === "string") {
+        document.getElementById("resultContent").innerHTML = res;
+      } else {
+        document.getElementById("resultContent").innerHTML = res.text.replace(/\n/g, '<br>') + `<br><br>📦 <strong>Boxed answer:</strong> ${res.boxed}`;
+      }
+      document.getElementById("resultArea").style.display = "block";
+      renderMathNow();
+      return;
+    }
+    // other static solvers
+    const inputs = document.querySelectorAll("#dynamicFormArea input, #dynamicFormArea textarea");
+    let formData = {};
+    inputs.forEach(inp => { if(inp.id) formData[inp.id] = inp.value; });
+    const solver = staticSolvers[currentType];
+    if (!solver) { document.getElementById("resultContent").innerHTML = "Not implemented"; return; }
+    let result = solver(formData);
+    document.getElementById("resultContent").innerHTML = (result.text || "").replace(/\n/g,'<br>') + `<br><br>📦 <strong>Boxed answer:</strong> ${result.boxed}`;
+    document.getElementById("resultArea").style.display = "block";
+    renderMathNow();
+  }
+  
+  const typeSelect = document.getElementById("calcType");
+  typeSelect.addEventListener("change", (e) => {
+    currentType = e.target.value;
+    renderForm();
+    document.getElementById("resultArea").style.display = "none";
+  });
+  document.getElementById("solveBtn").addEventListener("click", solveCurrent);
+  renderForm();
+</script>
+</body>
+</html>
